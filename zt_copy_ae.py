@@ -28,7 +28,7 @@ import queue, urllib.parse, urllib.request
 from ctypes import wintypes
 from datetime import datetime
 
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 
 try:
     import win32api, win32clipboard, win32con, win32gui, win32process
@@ -537,4 +537,5 @@ def main():
 
 if __name__ == "__main__":
     main()
+
 

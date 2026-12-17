@@ -50,15 +50,16 @@ foreach ($d in $startupDirs) {
 if (-not $startupDirs) { Write-Host "  No After Effects install found. The app still works, just ~1 s slower per paste." -ForegroundColor Yellow }
 if ($needAdmin) { Write-Host "  Tip: right-click install.bat > Run as administrator to add the listener there too." -ForegroundColor Yellow }
 
-# 5. Start with Windows
-$lnk = Join-Path ([Environment]::GetFolderPath("Startup")) "ZT Copy AE.lnk"
-$sh = (New-Object -ComObject WScript.Shell).CreateShortcut($lnk)
-$sh.TargetPath = $pyw
-$sh.Arguments = "`"$dest\zt_copy_ae.py`""
-$sh.WorkingDirectory = $dest
-$sh.Description = "ZT Copy AE - paste anything into After Effects"
-$sh.Save()
-Write-Host "  Autostart: $lnk"
+# 5. Start with Windows + keep alive. A Task Scheduler task (logon + every 2 min) is used
+#    instead of a Startup shortcut: shortcuts can be skipped by startup managers, and the
+#    app exits instantly when a copy is already running, so the repeat is free.
+Remove-Item (Join-Path ([Environment]::GetFolderPath("Startup")) "ZT Copy AE.lnk") -ErrorAction SilentlyContinue
+$act  = New-ScheduledTaskAction -Execute $pyw -Argument "`"$dest\zt_copy_ae.py`""
+$trig = @((New-ScheduledTaskTrigger -AtLogOn -User $env:USERNAME),
+          (New-ScheduledTaskTrigger -Once -At (Get-Date) -RepetitionInterval (New-TimeSpan -Minutes 2)))
+$set  = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -ExecutionTimeLimit 0 -MultipleInstances IgnoreNew
+Register-ScheduledTask "ZT Copy AE Keepalive" -Action $act -Trigger $trig -Settings $set -Force | Out-Null
+Write-Host "  Autostart: Task Scheduler 'ZT Copy AE Keepalive' (at logon, restarts it within 2 min if it ever stops)"
 
 # 6. Run now
 Start-Process $pyw -ArgumentList "`"$dest\zt_copy_ae.py`"" -WorkingDirectory $dest

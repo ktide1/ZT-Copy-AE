@@ -28,7 +28,7 @@ import queue, urllib.parse, urllib.request
 from ctypes import wintypes
 from datetime import datetime
 
-VERSION = "1.0.1"
+VERSION = "1.0.2"
 
 try:
     import win32api, win32clipboard, win32con, win32gui, win32process
@@ -380,7 +380,7 @@ JSX_IMPORT = r"""
     if (!(comp instanceof CompItem)) { try { comp = app.activeViewer && app.activeViewer.type === ViewerType.VIEWER_COMPOSITION ? app.project.activeItem : null; } catch (e) { comp = null; } }
     if (comp instanceof CompItem) {
       for (var j = made.length - 1; j >= 0; j--) {
-        if (!(made[j] instanceof AVItem)) continue;
+        if (!(made[j] instanceof FootageItem || made[j] instanceof CompItem)) continue;  // AVItem isn't a global in AE
         try { var L = comp.layers.add(made[j]); L.startTime = comp.time; } catch (e) {}
       }
     }
